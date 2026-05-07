@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meca ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff0066;
+      --pink-light: #ff4d88;
+      --pink-glow: rgba(255,0,102,0.4);
+      --dark: #000000;
+      --dark-purple: #0a0005;
+    }
+
+    * {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ===================== SCREENS ===================== */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 1;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      z-index: 10;
+    }
+
+    .screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ===================== LOGIN ===================== */
+    #loginScreen {
+      background: radial-gradient(ellipse at center, #1a001f 0%, #000 70%);
+    }
+
+    #loginScreen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.5' fill='rgba(255,0,102,0.15)'/%3E%3C/svg%3E") repeat;
+      z-index: 0;
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 420px;
+      padding: 50px 40px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,0,102,0.2);
+      box-shadow: 0 0 60px rgba(255,0,102,0.15), inset 0 0 40px rgba(255,0,102,0.03);
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 60px;
+      font-weight: 900;
+      color: #ff0066;
+      text-shadow: 0 0 30px rgba(255,0,102,0.6);
+      margin-bottom: 10px;
+      animation: titlePulse 3s infinite;
+    }
+
+    @keyframes titlePulse {
+      0%, 100% { text-shadow: 0 0 30px rgba(255,0,102,0.6); }
+      50% { text-shadow: 0 0 60px rgba(255,0,102,1), 0 0 100px rgba(255,0,102,0.4); }
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 35px;
+      letter-spacing: 2px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 16px 20px;
+      margin: 8px 0;
+      border: 1px solid rgba(255,0,102,0.2);
+      outline: none;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 15px;
+      font-family: 'Cairo', sans-serif;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      text-align: center;
+    }
+
+    .login-box input:focus {
+      border-color: rgba(255,0,102,0.6);
+      box-shadow: 0 0 20px rgba(255,0,102,0.15);
+    }
+
+    .login-box input::placeholder { color: rgba(255,255,255,0.35); }
+
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff0066, #cc0052);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 5px 30px rgba(255,0,102,0.4);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(255,0,102,0.6);
+    }
+
+    .login-btn:active { transform: translateY(0); }
+
+    #loginError {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #ff4d88;
+      min-height: 24px;
+    }
+
+    /* ===================== INTRO TEXT ===================== */
+    #introScreen {
+      background: #000;
+    }
+
+    .intro-text {
+      font-size: clamp(28px, 6vw, 65px);
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      padding: 0 30px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .intro-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-text span {
+      color: #ff0066;
+    }
+
+    /* ===================== PHOTOS ===================== */
+    #photoScreen {
+      background: #000;
+      overflow: hidden;
+    }
+
+    .photo-display {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .photo-slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+    }
+
+    .photo-slide img {
+      max-width: 80vw;
+      max-height: 72vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 20px;
+      box-shadow: 0 0 60px rgba(255,0,102,0.3);
+    }
+
+    .photo-caption {
+      font-size: clamp(13px, 2vw, 18px);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+      font-style: italic;
+      max-width: 80vw;
+    }
+
+    .photo-counter {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .photo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .photo-dot.active {
+      background: #ff0066;
+      transform: scale(1.4);
+    }
+
+    /* ===================== LETTER ===================== */
+    #letterScreen {
+      background: #000;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .letter-content {
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      margin: auto;
+      padding: 40px 10px 60px;
+    }
+
+    .letter-line {
+      font-size: clamp(13px, 1.8vw, 19px);
+      line-height: 2.1;
+      margin: 0;
+      color: rgba(255,255,255,0);
+      transition: color 0.8s ease;
+      padding: 4px 0;
+    }
+
+    .letter-line.revealed {
+      color: rgba(255,255,255,0.92);
+    }
+
+    .letter-line.highlight {
+      color: #ff4d88;
+    }
+
+    .next-btn {
+      margin-top: 50px;
+      padding: 15px 50px;
+      border: 2px solid #ff0066;
+      border-radius: 50px;
+      background: transparent;
+      color: #ff0066;
+      font-size: 18px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+
+    .next-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .next-btn:hover {
+      background: #ff0066;
+      color: #fff;
+      box-shadow: 0 0 30px rgba(255,0,102,0.5);
+    }
+
+    /* ===================== HEART ===================== */
+    #heartScreen {
+      background: radial-gradient(ellipse at center, #1a001f 0%, #000 70%);
+    }
+
+    .heart-display {
+      text-align: center;
+    }
+
+    .heart-big {
+      font-size: clamp(70px, 15vw, 140px);
+      color: #ff0066;
+      text-shadow: 0 0 40px #ff0066, 0 0 80px rgba(255,0,102,0.4);
+      animation: heartBeat 1.5s ease-in-out infinite;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.15); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      56% { transform: scale(1); }
+    }
+
+    .heart-names {
+      font-size: clamp(30px, 6vw, 70px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255,0,102,0.4);
+    }
+
+    .heart-names .pink { color: #ff0066; }
+
+    /* ===================== MEMORIES ===================== */
+    #memoriesScreen {
+      background: #000;
+      overflow: hidden;
+    }
+
+    .memories-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .memories-bg img {
+      position: absolute;
+      width: 160px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 15px;
+      opacity: 0.15;
+      animation: floatBg 18s linear infinite;
+    }
+
+    .memories-bg img:nth-child(1) { left: 3%; animation-delay: 0s; }
+    .memories-bg img:nth-child(2) { left: 22%; animation-delay: 3.5s; }
+    .memories-bg img:nth-child(3) { left: 42%; animation-delay: 7s; }
+    .memories-bg img:nth-child(4) { left: 63%; animation-delay: 10.5s; }
+    .memories-bg img:nth-child(5) { left: 83%; animation-delay: 14s; }
+
+    @keyframes floatBg {
+      0% { transform: translateY(110vh) rotate(-5deg); }
+      100% { transform: translateY(-120vh) rotate(5deg); }
+    }
+
+    .memory-card {
+      position: relative;
+      z-index: 2;
+      max-width: 650px;
+      width: 90%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,0,102,0.15);
+      border-radius: 25px;
+      padding: 50px 40px;
+      backdrop-filter: blur(15px);
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255,0,102,0.1);
+    }
+
+    .memory-icon {
+      font-size: 40px;
+      margin-bottom: 20px;
+    }
+
+    .memory-text {
+      font-size: clamp(18px, 3vw, 26px);
+      line-height: 2;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .memory-nav {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .memory-counter {
+      font-size: 14px;
+      color: rgba(255,255,255,0.4);
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .memory-choices {
+      margin-top: 25px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mem-choice-btn {
+      padding: 12px 28px;
+      border: 1px solid rgba(255,0,102,0.3);
+      border-radius: 50px;
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.85);
+      font-size: clamp(14px, 2vw, 17px);
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .mem-choice-btn:hover {
+      border-color: #ff0066;
+      background: rgba(255,0,102,0.12);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    .mem-choice-btn.yes {
+      border-color: rgba(255,0,102,0.5);
+    }
+
+    .mem-reaction {
+      margin-top: 18px;
+      font-size: clamp(14px, 2.5vw, 18px);
+      color: #ff4d88;
+      line-height: 1.7;
+      min-height: 50px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .mem-reaction.visible { opacity: 1; }
+
+    /* ===================== QUESTIONS ===================== */
+    #questionsScreen {
+      background: radial-gradient(ellipse at bottom, #0d0010 0%, #000 60%);
+    }
+
+    .question-card {
+      max-width: 650px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .question-label {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: rgba(255,0,102,0.6);
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+
+    .question-text {
+      font-size: clamp(20px, 4vw, 36px);
+      font-weight: 700;
+      line-height: 1.7;
+      color: #fff;
+      margin-bottom: 35px;
+    }
+
+    .question-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 15px 25px;
+      border: 1px solid rgba(255,0,102,0.25);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.85);
+      font-size: clamp(14px, 2.5vw, 18px);
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .option-btn:hover {
+      border-color: #ff0066;
+      background: rgba(255,0,102,0.1);
+      color: #fff;
+      transform: scale(1.02);
+    }
+
+    .option-btn.selected {
+      border-color: #ff0066;
+      background: rgba(255,0,102,0.2);
+      color: #ff4d88;
+      box-shadow: 0 0 20px rgba(255,0,102,0.2);
+    }
+
+    .q-response {
+      margin-top: 25px;
+      font-size: clamp(16px, 3vw, 22px);
+      color: #ff4d88;
+      line-height: 1.7;
+      min-height: 60px;
+      opacity: 0;
+      transition: opacity 0.6s;
+    }
+
+    .q-response.visible { opacity: 1; }
+
+    .q-input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .q-input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid rgba(255,0,102,0.3);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: clamp(14px, 2.5vw, 18px);
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      resize: none;
+    }
+
+    .q-input:focus {
+      border-color: rgba(255,0,102,0.6);
+      box-shadow: 0 0 20px rgba(255,0,102,0.15);
+    }
+
+    .q-input::placeholder { color: rgba(255,255,255,0.3); }
+
+    /* ===================== FINAL ===================== */
+    #finalScreen {
+      background: radial-gradient(ellipse at center, #1a0010 0%, #000 65%);
+      overflow: hidden;
+    }
+
+    .hearts-rain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .rain-heart {
+      position: absolute;
+      font-size: 20px;
+      animation: rainFall linear infinite;
+      opacity: 0.5;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.4; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .final-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .final-title {
+      font-size: clamp(30px, 7vw, 80px);
+      font-weight: 900;
+      color: #ff0066;
+      text-shadow: 0 0 40px rgba(255,0,102,0.7);
+      animation: titlePulse 2s infinite;
+      line-height: 1.3;
+    }
+
+    .final-sub {
+      margin-top: 25px;
+      font-size: clamp(22px, 4vw, 45px);
+      color: rgba(255,255,255,0.9);
+    }
+
+    .final-hearts {
+      margin-top: 20px;
+      font-size: clamp(30px, 6vw, 60px);
+      animation: titlePulse 1.5s infinite;
+    }
+
+    /* ===================== TRANSITIONS ===================== */
+    .slide-in-up {
+      animation: slideInUp 0.8s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+
+    .slide-out-up {
+      animation: slideOutUp 0.6s cubic-bezier(0.55,0,1,0.45) forwards;
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideOutUp {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-30px); }
+    }
+
+    /* ===================== PARTICLES ===================== */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255,0,102,0.6);
+      border-radius: 50%;
+      animation: particleDrift linear infinite;
+    }
+
+    @keyframes particleDrift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 0.5; }
+      100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
+    }
+
+    /* ===================== MOBILE ===================== */
+    @media (max-width: 480px) {
+      .login-box { padding: 35px 25px; }
+      .memory-card { padding: 35px 25px; }
+      .question-card { width: 95%; }
+      .photo-slide img { max-width: 92vw; max-height: 70vh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- 1. LOGIN -->
+<div class="screen active" id="loginScreen">
+  <div class="login-box">
+    <div class="login-title">Meca ❤️</div>
+    <div class="login-subtitle">SECRET ENTRANCE</div>
+    <input type="text" id="username" placeholder="ايه اسم الدلع اللي دايما بقولهولك" autocomplete="off"/>
+    <input type="password" id="password" placeholder="تاريخ ميلادك يا عسليه"/>
+    <button class="login-btn" onclick="login()">ادخلي يا قلب حسن ❤️</button>
+    <p id="loginError"></p>
+  </div>
+</div>
+
+<!-- 2. INTRO TEXT -->
+<div class="screen" id="introScreen">
+  <div class="intro-text" id="introText">
+    نبص ع القمر اللي كبر سنه <span>❤️</span>
+  </div>
+</div>
+
+<!-- 3. PHOTOS -->
+<div class="screen" id="photoScreen">
+  <div class="photo-display" id="photoDisplay">
+    <!-- photos injected by JS -->
+  </div>
+  <div class="photo-counter" id="photoCounter"></div>
+</div>
+
+<!-- 4. LETTER -->
+<div class="screen" id="letterScreen">
+  <div class="letter-content">
+    <div class="letter-line" id="ll0">انهارده اتولد حب عمري و كان بمثابه ولاده نجم جديد خد مكانه في الكون و كان هذا الكون هو قلبي</div>
+    <div class="letter-line" id="ll1">من يوم ما شوفتك وانا قولت هي دي اللي تستاهل تكون ملكه بيتي و ملكه حياتي كلها</div>
+    <div class="letter-line" id="ll2">كل سنه وانتي طيبه يا اجمل ما رات عيني</div>
+    <div class="letter-line" id="ll3">اجمل بنوته في الكون</div>
+    <div class="letter-line" id="ll4">كل سنه واحنا مع بعض و سنه ورا سنه حبي بيزيد ليكي للابد</div>
+    <div class="letter-line" id="ll5">مش عارف حبتيني ازاي و امتى بس اتفاجات انك بتحبيني<br>و زي ما انتي عارفه انا كل اللي كان نفسي فيه اني اكلمك بس<br>عمري ما كنت اتخيل انك تحبيني اصلا يا ميكا<br>دايما برتاح بوجودك جنبي و بحمد ربنا انه رزقني بيكي يا نن عيني</div>
+    <div class="letter-line" id="ll6">بشوف الحياه بعيونك انتي و دايما بشوفها احلى<br>كل سنه وانتي اغلى شخص في حياتي<br>كل سنه وانا جنبك و لازق فيكي و قاعد ع قلبك كده<br>هتفضلي ليا عشان انتي بتاعتي انا لوحدي يا مريومتي</div>
+    <div class="letter-line" id="ll7">و دايما هتفضلي مريومتي انا لوحدي<br>خلصت فيكي كل الكلام الحلو اللي في الدنيا و بردو لسه موصفتش جمالك يابت<br>انتي ااااايه بقاااا هتفضلي تحلوي كده لحد امتى</div>
+    <div class="letter-line" id="ll8">ده انا هنفخكككككك ع جمالك اللي عمال يزيد دههههه<br>بحبككككك يا اجمل بنوته ❤️</div>
+    <button class="next-btn" id="letterBtn" onclick="goToScreen('heartScreen', true)">اللي بعده ❤️</button>
+  </div>
+</div>
+
+<!-- 5. HEART -->
+<div class="screen" id="heartScreen">
+  <div class="heart-display">
+    <span class="heart-big">❤️</span>
+    <div class="heart-names">Hassan <span class="pink">❤️</span> Mariam</div>
+  </div>
+  <button class="next-btn visible" id="heartBtn" style="margin-top:60px" onclick="startMemories()">الذكريات ❤️</button>
+</div>
+
+<!-- 6. MEMORIES -->
+<div class="screen" id="memoriesScreen">
+  <div class="memories-bg" id="memoriesBg">
+    <img src="images/16.jpg">
+    <img src="images/17.jpg">
+    <img src="images/18.jpg">
+    <img src="images/19.jpg">
+    <img src="images/20.jpg">
+  </div>
+  <div class="memory-card slide-in-up" id="memoryCard">
+    <div class="memory-icon">💭</div>
+    <div class="memory-text" id="memoryText"></div>
+    <div class="memory-choices" id="memChoices">
+      <button class="mem-choice-btn yes" onclick="memAnswer('yes')">فاكره 🥰</button>
+      <button class="mem-choice-btn" onclick="memAnswer('no')">مش فاكره 😅</button>
+    </div>
+    <div class="mem-reaction" id="memReaction"></div>
+    <div class="memory-nav" id="memNav" style="display:none">
+      <div class="memory-counter" id="memoryCounter">1 / 5</div>
+      <button class="next-btn visible" id="memoryBtn" onclick="nextMemory()" style="margin-top:0; padding:12px 35px; font-size:16px">اللي بعده ❤️</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. QUESTIONS -->
+<div class="screen" id="questionsScreen">
+  <div class="question-card" id="questionCard">
+    <div class="question-label">سؤال ❤️</div>
+    <div class="question-text" id="qText"></div>
+    <div class="q-input-area">
+      <textarea class="q-input" id="qInput" rows="2" placeholder="اكتبي هنا..."></textarea>
+      <button class="next-btn visible" id="qSubmitBtn" onclick="submitAnswer()" style="margin-top:0; padding:12px 40px; font-size:16px">اللي بعده ❤️</button>
+    </div>
+    <div class="q-response" id="qResponse"></div>
+  </div>
+</div>
+
+<!-- 8. FINAL -->
+<div class="screen" id="finalScreen">
+  <div class="hearts-rain" id="heartsRain"></div>
+  <div class="final-content">
+    <div class="final-title">Happy Birthday<br>My Queen 👑</div>
+    <div class="final-sub">حسن بيحب مريم</div>
+    <div class="final-hearts">❤️ ❤️ ❤️</div>
+    <div style="margin-top:30px; font-size:clamp(14px,2.5vw,20px); color:rgba(255,255,255,0.4);">كل سنه وانتي طيبه يا اجمل بنوته 🎂</div>
+  </div>
+</div>
+
+<script>
+  // ========================= DATA =========================
+
+  const photosCaptions = [
+    "اجمل لحظه في الدنيا لما بشوفك ❤️",
+    "عيونك بتحكيلي كل حاجه من غير ما تكلميني 🥺",
+    "You're my favorite person in the world",
+    "كل ما اشوفك بحب الحياه اكتر ❤️",
+    "مش بشوف حد تاني غيرك 💕",
+    "Every moment with you is a gift",
+    "بضحكتك دي بتنوري الدنيا كلها",
+    "My heart is yours, always ❤️",
+    "انتي السبب اللي بيخليني اصحى بكره",
+    "You make everything better just by existing 💖",
+    "لو الدنيا اتكلمت عنك محكنتش توصفتي",
+    "Together is my favorite place to be 🌙",
+    "قلبي اختارك من يوم ما شافك",
+    "You're written all over my heart ❤️",
+    "كل سنه وانتي احلى وانا بحبك اكتر 🎂"
+  ];
+
+  const memories = [
+    {
+      text: "فاكره لما كنا في النادي و روحنا اتمشينا و وقفنا عند الحمام يابت و كنا مش عايزين نمشي غير مع بعض؟ و هما سابونا و مشيو.. وبردو استنيتك 😄",
+      yesReaction: "عارفت اني مكنتش قادر اسيبك يومها ❤️ استنيتك بالذمه",
+      noReaction: "يابت انتي نسيتي! ده كان يوم هنتفكره طول عمرنا 😂❤️"
+    },
+    {
+      text: "فاكره لما كنتي في سوهاج بتحضري فرح و كنت بكلمك شات و كنت برخم عليكي ساعتها؟ 😂 لو فاكره قوليلي انا قولتلك ايه ساعتها 🙈",
+      yesReaction: "قولتلك ايه؟ 👀 ده وقت الاختبار الحقيقي 😂❤️",
+      noReaction: "مش فاكره؟ هقولك.. كنت برخم عليكي بكلام حلو اوي وانتي مش مصدقاني 😂❤️"
+    },
+    {
+      text: "فاكره اول مره قولتلك بحبك يا مريم؟ وانا ساعتها كنت في قمه التوتر وخايف موووت 🥺",
+      yesReaction: "يومها اتولد اجمل حاجه في حياتي ❤️ لسه فاكر كل تفصيله فيه",
+      noReaction: "يومها حياتي اتغيرت يا مريم 🥺❤️ حتى لو انتي نسيتي انا مش هنساه"
+    },
+    {
+      text: "فاكره اول مره اتصلتي بيا وانا في الشغل؟ لما كلمتيني انتي وياسمين بترخموا عليا وقعدتي تقوليلي \"انت مش عارف انا مين؟\" ❤️",
+      yesReaction: "ساعتها قلبي اتبسط اوي لما سمعت صوتك 😄❤️",
+      noReaction: "قلبي اتبسط اوي من صوتك يومها حتى لو مش فاكره 😊❤️"
+    },
+    {
+      text: "فاكره لما كنا في الاوضه الصغيره بنتفرج ع اللابتوب الغرفه 207؟ وانا كنت قاعد جنبك ماسك ايدك وواخدك بالحضن.. وحرفيا مكنتش عايز اسيبك 🥺",
+      yesReaction: "ده وقت كنت تمني الوقت يوقف 🥺❤️ احلى حضن في الدنيا",
+      noReaction: "يا بخت اللحظه دي حتى لو انتي نسيتيها 🥺❤️ انا لسه حاسس بدفاها"
+    }
+  ];
+
+  const questionsList = [
+    "تاريخ اول مره قولتلك بحبك.. وردك انتي كان ايه؟ 🥺",
+    "اكتر اسم دلع انتي بتحبيه وانا بقولهولك؟ 💕",
+    "ايه اكتر حاجه انا بحبها فيكي؟ 💖",
+    "ايه اكتر ميزه فيكي انا بحبهاااا؟ ✨",
+    "ايه اكتر كلمه او جمله انتي بتحبي تسمعيها مني؟ 🎶",
+    "ايه اكتر اغنيه احنا الاتنين بنحبهاааа؟ 🎵",
+    "لو هتختاري اغنيه واحده بتوصف علاقتنا.. هتختاري ايه؟ 🎤",
+    "اسمك ع تلفوني ايه؟ 📱"
+  ];
+
+  // ========================= PARTICLES =========================
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+      p.style.animationDuration = (Math.random() * 15 + 8) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+
+  // ========================= SCREEN MANAGER =========================
+  let currentScreen = 'loginScreen';
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    currentScreen = id;
+  }
+
+  function goToScreen(id) {
+    const prev = document.querySelector('.screen.active');
+    if (prev) {
+      prev.classList.add('fade-out');
+      setTimeout(() => {
+        prev.classList.remove('fade-out', 'active');
+        showScreen(id);
+        if (id === 'letterScreen') startLetter();
+      }, 800);
+    } else {
+      showScreen(id);
+    }
+  }
+
+  // ========================= LOGIN =========================
+  function login() {
+    const username = document.getElementById('username').value.trim().toLowerCase();
+    const password = document.getElementById('password').value.trim();
+    const validUsers = ['meca', 'ميكا'];
+    const validPass = ['165211', '16/5/2011', '16052011'];
+
+    if (validUsers.includes(username) && validPass.includes(password)) {
+      document.getElementById('loginScreen').classList.remove('active');
+      document.getElementById('loginScreen').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('loginScreen').style.display = 'none';
+        startIntro();
+      }, 800);
+    } else {
+      document.getElementById('loginError').innerText = 'غلط يا عسليه 😭 حاولي تاني';
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && currentScreen === 'loginScreen') login();
+  });
+
+  // ========================= INTRO =========================
+  function startIntro() {
+    showScreen('introScreen');
+    const txt = document.getElementById('introText');
+    setTimeout(() => txt.classList.add('visible'), 500);
+    setTimeout(() => { txt.style.opacity = '0'; txt.style.transform = 'translateY(-20px)'; }, 3500);
+    setTimeout(() => startPhotos(), 4500);
+  }
+
+  // ========================= PHOTOS =========================
+  const PHOTO_COUNT = 15;
+  const PHOTO_DURATION = 2000;
+  let photoIndex = 0;
+  let photoTimer = null;
+
+  function buildPhotoSlides() {
+    const display = document.getElementById('photoDisplay');
+    const counter = document.getElementById('photoCounter');
+    display.innerHTML = '';
+    counter.innerHTML = '';
+
+    for (let i = 1; i <= PHOTO_COUNT; i++) {
+      const slide = document.createElement('div');
+      slide.className = 'photo-slide';
+      slide.id = 'slide-' + i;
+      slide.style.flexDirection = 'column';
+      slide.style.gap = '16px';
+
+      const img = document.createElement('img');
+      img.src = 'images/' + i + '.jpg';
+      img.loading = 'lazy';
+      slide.appendChild(img);
+
+      const cap = document.createElement('div');
+      cap.className = 'photo-caption';
+      cap.innerText = photosCaptions[i - 1] || '';
+      slide.appendChild(cap);
+
+      display.appendChild(slide);
+
+      const dot = document.createElement('div');
+      dot.className = 'photo-dot';
+      dot.id = 'dot-' + i;
+      counter.appendChild(dot);
+    }
+  }
+
+  function showPhotoSlide(index) {
+    document.querySelectorAll('.photo-slide').forEach(s => s.style.opacity = '0');
+    document.querySelectorAll('.photo-dot').forEach(d => d.classList.remove('active'));
+    const slide = document.getElementById('slide-' + (index + 1));
+    const dot = document.getElementById('dot-' + (index + 1));
+    if (slide) { slide.style.transition = 'opacity 0.6s ease'; slide.style.opacity = '1'; }
+    if (dot) dot.classList.add('active');
+  }
+
+  function startPhotos() {
+    buildPhotoSlides();
+    showScreen('photoScreen');
+    photoIndex = 0;
+    showPhotoSlide(0);
+    photoTimer = setInterval(() => {
+      photoIndex++;
+      if (photoIndex >= PHOTO_COUNT) {
+        clearInterval(photoTimer);
+        setTimeout(() => goToScreen('letterScreen'), 800);
+        return;
+      }
+      showPhotoSlide(photoIndex);
+    }, PHOTO_DURATION);
+  }
+
+  // ========================= LETTER =========================
+  function startLetter() {
+    const lines = document.querySelectorAll('.letter-line');
+    lines.forEach(l => l.classList.remove('revealed'));
+    document.getElementById('letterBtn').classList.remove('visible');
+    let delay = 400;
+    lines.forEach((line, i) => {
+      setTimeout(() => {
+        line.classList.add('revealed');
+        if (i === lines.length - 1) {
+          setTimeout(() => document.getElementById('letterBtn').classList.add('visible'), 700);
+        }
+      }, delay);
+      delay += 800;
+    });
+  }
+
+  // ========================= MEMORIES =========================
+  let memIndex = 0;
+  let memAnswered = false;
+
+  function startMemories() {
+    memIndex = 0;
+    showMemory();
+    goToScreen('memoriesScreen');
+  }
+
+  function showMemory() {
+    memAnswered = false;
+    document.getElementById('memoryText').innerText = memories[memIndex].text;
+    document.getElementById('memoryCounter').innerText = (memIndex + 1) + ' / ' + memories.length;
+    document.getElementById('memChoices').style.display = 'flex';
+    document.getElementById('memReaction').classList.remove('visible');
+    document.getElementById('memReaction').innerText = '';
+    document.getElementById('memNav').style.display = 'none';
+    const btn = document.getElementById('memoryBtn');
+    btn.innerText = memIndex < memories.length - 1 ? 'اللي بعده ❤️' : 'الأسئلة ❤️';
+  }
+
+  function memAnswer(type) {
+    if (memAnswered) return;
+    memAnswered = true;
+    const mem = memories[memIndex];
+    const reaction = document.getElementById('memReaction');
+    reaction.innerText = type === 'yes' ? mem.yesReaction : mem.noReaction;
+    reaction.classList.add('visible');
+    document.getElementById('memChoices').style.display = 'none';
+    setTimeout(() => { document.getElementById('memNav').style.display = 'flex'; }, 800);
+  }
+
+  function nextMemory() {
+    memIndex++;
+    if (memIndex >= memories.length) { startQuestions(); return; }
+    const card = document.getElementById('memoryCard');
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      showMemory();
+      card.style.transition = 'all 0.5s ease';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 400);
+  }
+
+  // ========================= QUESTIONS =========================
+  let qIndex = 0;
+
+  function startQuestions() {
+    qIndex = 0;
+    showQuestion();
+    goToScreen('questionsScreen');
+  }
+
+  function showQuestion() {
+    document.getElementById('qText').innerText = questionsList[qIndex];
+    document.getElementById('qInput').value = '';
+    document.getElementById('qResponse').classList.remove('visible');
+    document.getElementById('qResponse').innerText = '';
+    const label = document.querySelector('.question-label');
+    label.innerText = 'سؤال ' + (qIndex + 1) + ' / ' + questionsList.length + ' ❤️';
+    const btn = document.getElementById('qSubmitBtn');
+    btn.innerText = qIndex < questionsList.length - 1 ? 'اللي بعده ❤️' : 'النهايه ❤️';
+  }
+
+  function submitAnswer() {
+    const val = document.getElementById('qInput').value.trim();
+    if (!val) {
+      document.getElementById('qInput').style.borderColor = 'rgba(255,0,102,0.8)';
+      setTimeout(() => document.getElementById('qInput').style.borderColor = '', 1000);
+      return;
+    }
+    qIndex++;
+    if (qIndex >= questionsList.length) {
+      goToScreen('finalScreen');
+      startHearts();
+      return;
+    }
+    const card = document.getElementById('questionCard');
+    card.style.opacity = '0';
+    setTimeout(() => {
+      showQuestion();
+      card.style.transition = 'opacity 0.5s';
+      card.style.opacity = '1';
+    }, 450);
+  }
+
+  // ========================= FINAL =========================
+  function startHearts() {
+    const rain = document.getElementById('heartsRain');
+    rain.innerHTML = '';
+    const emojis = ['❤️', '💕', '💖', '💗', '💓', '💝', '🌸'];
+    for (let i = 0; i < 30; i++) {
+      const h = document.createElement('div');
+      h.className = 'rain-heart';
+      h.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (Math.random() * 20 + 15) + 'px';
+      h.style.animationDuration = (Math.random() * 6 + 5) + 's';
+      h.style.animationDelay = (Math.random() * 5) + 's';
+      rain.appendChild(h);
+    }
+  }
+
+  // ========================= INIT =========================
+  document.getElementById('loginScreen').style.transition = 'opacity 0.8s ease';
+</script>
+</body>
+</html>
